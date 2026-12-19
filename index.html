@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Siklusku</title>
+<meta name="claude:search" content="Aplikasi pencatat haid untuk ponsel. Pengguna mencatat hari haid, aliran, gejala dan suasana hati, lalu melihat prediksi haid berikutnya dan masa subur di cincin siklus dan kalender bulanan. Mirip aplikasi period tracker atau kalender menstruasi, dengan nuansa merah beri.">
+<meta name="theme-color" content="#b3134f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Siklusku">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff4f6,#1a0c13);--card:light-dark(#fff,#2a1520);--ink:light-dark(#2a0f1c,#fbe9ef);--mute:light-dark(#7a5a68,#c9a8b6);
+--line:light-dark(#f2d5de,#45283a);--berry:light-dark(#b3134f,#ff5c93);--berry-soft:light-dark(#fbd3e0,#5a1d36);
+--teal:light-dark(#0b7f78,#3fd1c5);--teal-soft:light-dark(#d2f1ee,#153d3a);--on:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 ui-rounded,-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.1}
+main{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 96px)}
+.view[hidden]{display:none}
+header.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+header.top h1{font-size:28px;font-weight:800;color:var(--berry)}
+.date{color:var(--mute);font-size:15px}
+.card{background:var(--card);border-radius:22px;padding:18px;margin-bottom:14px;border:1px solid var(--line)}
+.btn{min-height:48px;border-radius:999px;border:0;padding:10px 20px;font-weight:700;background:var(--berry);color:var(--on)}
+.btn.alt{background:transparent;color:var(--berry);border:2px solid var(--berry)}
+.btn.ghost{background:transparent;color:var(--mute);border:1px solid var(--line)}
+.btn.wide{width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>.btn{flex:1 1 140px}
+/* ring */
+.hero{background:var(--berry);color:var(--on);border:0;text-align:center;padding:22px 18px}
+.ringwrap{position:relative;width:min(78vw,300px);aspect-ratio:1;margin:0 auto}
+.ringwrap svg{width:100%;height:100%;display:block}
+.ringc{position:absolute;inset:16%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.ringc .k{font-size:15px;opacity:.85}
+.ringc .big{font-size:clamp(40px,13vw,58px);font-weight:800;line-height:1}
+.ringc .s{font-size:16px;font-weight:600}
+.hero .phase{margin-top:10px;font-size:16px}
+.hero .row{margin-top:14px}
+.hero .btn{background:#fff;color:#b3134f}
+.hero .btn.alt{background:transparent;color:#fff;border-color:#fff}
+.pill{display:inline-block;padding:3px 12px;border-radius:999px;background:rgba(255,255,255,.2);font-weight:700;font-size:14px}
+.tip h3{font-size:18px;margin-bottom:6px}
+.tip p{margin:0;color:var(--mute)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.week div{padding:6px 0;border-radius:14px;font-size:13px;color:var(--mute)}
+.week b{display:block;font-size:17px;color:var(--ink)}
+.week .p{background:var(--berry);color:var(--on)}.week .p b{color:var(--on)}
+.week .pp{outline:2px dashed var(--berry);outline-offset:-2px}
+.week .f{background:var(--teal-soft)}
+.week .t{box-shadow:inset 0 0 0 2px var(--ink)}
+/* calendar */
+.calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.calhead h2{font-size:22px;text-transform:capitalize}
+.iconbtn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:20px;line-height:1}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.grid .dow{text-align:center;font-size:13px;color:var(--mute);padding:4px 0}
+.day{aspect-ratio:1;border-radius:50%;border:0;background:transparent;position:relative;font-size:16px;display:flex;align-items:center;justify-content:center;min-height:40px}
+.day.out{visibility:hidden}
+.day.f{background:var(--teal-soft);color:var(--ink)}
+.day.ov{background:var(--teal);color:#fff;font-weight:700}
+.day.pp{box-shadow:inset 0 0 0 2px var(--berry);color:var(--berry);font-weight:700;background-image:repeating-linear-gradient(45deg,transparent 0 5px,var(--berry-soft) 5px 7px)}
+.day.p{background:var(--berry);color:var(--on);font-weight:700}
+.day.t{outline:2px solid var(--ink);outline-offset:1px}
+.day.fut{opacity:.9}
+.day.log::after{content:"";position:absolute;bottom:12%;width:5px;height:5px;border-radius:50%;background:currentColor}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:13px;color:var(--mute)}
+.key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.key .kp::before{background:var(--berry)}.key .kpp::before{box-shadow:inset 0 0 0 2px var(--berry)}
+.key .kf::before{background:var(--teal-soft);box-shadow:inset 0 0 0 1px var(--teal)}.key .kov::before{background:var(--teal)}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:center}
+.stats b{display:block;font-size:30px;color:var(--berry);line-height:1.1}
+.stats span{font-size:13px;color:var(--mute)}
+.bars{display:grid;gap:8px;margin-top:6px}
+.bar{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:14px}
+.bar i{display:block;height:14px;border-radius:7px;background:var(--berry)}
+.bar .n{text-align:right;font-weight:700}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.list li:last-child{border:0}
+.muted{color:var(--mute)}
+.small{font-size:14px}
+/* forms */
+label.f{display:block;font-weight:700;margin:12px 0 6px}
+input[type=date],input[type=number],textarea,select{width:100%;min-height:48px;font-size:16px;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg)}
+textarea{min-height:90px;resize:vertical}
+.stepper{display:flex;align-items:center;gap:10px}
+.stepper input{text-align:center;font-weight:700;flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg)}
+.chip[aria-pressed=true]{background:var(--berry);border-color:var(--berry);color:var(--on);font-weight:700}
+.chip.t[aria-pressed=true]{background:var(--teal);border-color:var(--teal)}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;width:100%;border:0;border-radius:16px;padding:10px 16px;background:var(--berry-soft);font-weight:700;font-size:17px;text-align:left}
+.switch i{width:52px;height:32px;border-radius:16px;background:var(--line);position:relative;flex:none;transition:background .2s}
+.switch i::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.switch[aria-checked=true] i{background:var(--berry)}.switch[aria-checked=true] i::after{left:23px}
+/* tabbar */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(env(safe-area-inset-bottom) + 6px);z-index:5}
+nav.tabs button{border:0;background:transparent;min-height:52px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--mute);border-radius:12px}
+nav.tabs[hidden]{display:none}
+nav.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs button[aria-current=page]{color:var(--berry);font-weight:700}
+/* sheet + dialog */
+.scrim{position:fixed;inset:0;background:rgba(20,5,12,.5);z-index:10;display:flex;align-items:flex-end;justify-content:center}
+.scrim[hidden]{display:none}
+.sheet{background:var(--card);width:100%;max-width:560px;max-height:90vh;overflow-y:auto;border-radius:26px 26px 0 0;padding:14px 18px calc(env(safe-area-inset-bottom) + 20px)}
+.sheet .grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
+.sheet h2{font-size:22px;margin-bottom:12px;text-transform:capitalize}
+.dlg{align-items:center;padding:20px}
+.dlg .sheet{border-radius:22px;padding:20px}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;z-index:20;max-width:90vw;text-align:center}
+.toast[hidden]{display:none}
+.note{font-size:13px;color:var(--mute);margin-top:6px}
+/* onboarding */
+.ob h1{font-size:clamp(34px,9vw,46px);font-weight:800;color:var(--berry);margin:18px 0 8px}
+.ob .lead{font-size:17px;color:var(--mute);margin:0 0 18px}
+.obart{width:100%;max-height:34vh;display:block;margin:0 auto}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <!-- Onboarding -->
+  <section id="v-ob" class="view ob" hidden>
+    <svg class="obart" viewBox="0 0 320 220" aria-hidden="true">
+      <circle cx="160" cy="110" r="92" fill="none" stroke="#f2d5de" stroke-width="22"/>
+      <circle cx="160" cy="110" r="92" fill="none" stroke="#b3134f" stroke-width="22" stroke-dasharray="96 600" transform="rotate(-90 160 110)" stroke-linecap="round"/>
+      <circle cx="160" cy="110" r="92" fill="none" stroke="#0b7f78" stroke-width="22" stroke-dasharray="70 600" stroke-dashoffset="-230" transform="rotate(-90 160 110)" stroke-linecap="round"/>
+      <path d="M160 70c-18 26-30 42-30 58a30 30 0 0 0 60 0c0-16-12-32-30-58z" fill="#b3134f"/>
+      <circle cx="150" cy="128" r="7" fill="#fff" opacity=".6"/>
+    </svg>
+    <h1>Kenali siklusmu</h1>
+    <p class="lead">Catat haid, lihat kapan haid berikutnya dan masa suburmu. Semua data hanya tersimpan di ponsel ini.</p>
+    <div class="card">
+      <label class="f" for="ob-start">Hari pertama haid terakhir</label>
+      <input type="date" id="ob-start">
+      <label class="f" for="ob-cycle">Panjang siklus biasanya (hari)</label>
+      <div class="stepper"><button class="iconbtn" data-step="ob-cycle:-1" aria-label="Kurangi">−</button><input type="number" id="ob-cycle" min="15" max="60" value="28" inputmode="numeric"><button class="iconbtn" data-step="ob-cycle:1" aria-label="Tambah">+</button></div>
+      <p class="note">Jarak dari hari pertama haid ke hari pertama haid berikutnya. Kalau tidak tahu, biarkan 28.</p>
+      <label class="f" for="ob-period">Lama haid biasanya (hari)</label>
+      <div class="stepper"><button class="iconbtn" data-step="ob-period:-1" aria-label="Kurangi">−</button><input type="number" id="ob-period" min="1" max="14" value="5" inputmode="numeric"><button class="iconbtn" data-step="ob-period:1" aria-label="Tambah">+</button></div>
+      <p style="margin:18px 0 0"><button class="btn wide" id="ob-go">Mulai</button></p>
+    </div>
+    <p class="note">Prediksi hanya perkiraan dan bukan alat kontrasepsi atau diagnosis medis.</p>
+  </section>
+
+  <!-- Today -->
+  <section id="v-today" class="view" hidden>
+    <header class="top"><h1>Siklusku</h1><span class="date" id="today-date"></span></header>
+    <div class="card hero">
+      <div class="ringwrap"><svg id="ring" viewBox="0 0 200 200" role="img" aria-label="Cincin siklus"></svg>
+        <div class="ringc"><span class="k" id="r-k"></span><span class="big" id="r-big"></span><span class="s" id="r-s"></span></div>
+      </div>
+      <div class="phase" id="r-phase"></div>
+      <div class="row" id="r-actions"></div>
+    </div>
+    <div class="card"><div class="week" id="week"></div></div>
+    <div class="card tip" id="tip"></div>
+  </section>
+
+  <!-- Calendar -->
+  <section id="v-cal" class="view" hidden>
+    <div class="card">
+      <div class="calhead"><button class="iconbtn" id="cal-prev" aria-label="Bulan sebelumnya">‹</button><h2 id="cal-title"></h2><button class="iconbtn" id="cal-next" aria-label="Bulan berikutnya">›</button></div>
+      <div class="grid" id="cal"></div>
+      <div class="key"><span class="kp">Haid</span><span class="kpp">Perkiraan haid</span><span class="kf">Masa subur</span><span class="kov">Perkiraan ovulasi</span></div>
+      <p class="note">Ketuk tanggal untuk mencatat haid, gejala, atau catatan.</p>
+    </div>
+    <button class="btn alt wide" id="cal-today">Kembali ke hari ini</button>
+  </section>
+
+  <!-- History -->
+  <section id="v-hist" class="view" hidden>
+    <header class="top"><h1>Riwayat</h1></header>
+    <div class="card stats" id="stats"></div>
+    <div class="card"><h3 style="margin-bottom:10px">Panjang siklus</h3><div class="bars" id="bars"></div></div>
+    <div class="card"><h3 style="margin-bottom:4px">Haid tercatat</h3><ul class="list" id="plist"></ul></div>
+  </section>
+
+  <!-- Settings -->
+  <section id="v-set" class="view" hidden>
+    <header class="top"><h1>Pengaturan</h1></header>
+    <div class="card">
+      <label class="f" for="s-cycle" style="margin-top:0">Panjang siklus (hari)</label>
+      <div class="stepper"><button class="iconbtn" data-step="s-cycle:-1" aria-label="Kurangi">−</button><input type="number" id="s-cycle" min="15" max="60" inputmode="numeric"><button class="iconbtn" data-step="s-cycle:1" aria-label="Tambah">+</button></div>
+      <label class="f" for="s-period">Lama haid (hari)</label>
+      <div class="stepper"><button class="iconbtn" data-step="s-period:-1" aria-label="Kurangi">−</button><input type="number" id="s-period" min="1" max="14" inputmode="numeric"><button class="iconbtn" data-step="s-period:1" aria-label="Tambah">+</button></div>
+      <p class="note">Setelah ada 2 siklus tercatat atau lebih, prediksi memakai rata-rata catatanmu sendiri.</p>
+    </div>
+    <div class="card">
+      <h3>Cadangan data</h3>
+      <p class="muted small">Data hanya ada di ponsel ini. Simpan cadangan sesekali, misalnya sebelum ganti HP.</p>
+      <div class="row"><button class="btn" id="b-export">Unduh cadangan</button><button class="btn alt" id="b-copy">Salin teks</button></div>
+      <label class="f" for="imp-file">Pulihkan dari file</label>
+      <input type="file" id="imp-file" accept="application/json,.json">
+      <label class="f" for="imp-text">Atau tempel teks cadangan</label>
+      <textarea id="imp-text" placeholder='{"settings":...}'></textarea>
+      <p style="margin:10px 0 0"><button class="btn alt wide" id="b-import">Pulihkan</button></p>
+    </div>
+    <div class="card">
+      <h3>Hapus semua data</h3>
+      <p class="muted small">Menghapus semua catatan di ponsel ini. Tidak bisa dibatalkan.</p>
+      <button class="btn ghost wide" id="b-wipe">Hapus semua data</button>
+    </div>
+    <p class="note">Siklusku memperkirakan siklus dari catatanmu. Perkiraan ini bisa meleset dan bukan alat kontrasepsi atau pengganti nasihat dokter. Temui dokter jika haid sangat tidak teratur, sangat nyeri, atau terlambat lama.</p>
+  </section>
+</main>
+
+<nav class="tabs" id="tabs" hidden>
+  <button data-v="today" aria-current="page"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 8 8"/></svg>Hari ini</button>
+  <button data-v="cal"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Kalender</button>
+  <button data-v="hist"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Riwayat</button>
+  <button data-v="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Pengaturan</button>
+</nav>
+
+<div class="scrim" id="sheet" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-title">
+  <div class="grab"></div>
+  <h2 id="sh-title"></h2>
+  <button class="switch" id="sh-period" role="switch" aria-checked="false"><span>Haid di hari ini</span><i></i></button>
+  <div id="sh-flowbox"><label class="f">Aliran</label><div class="chips" id="sh-flow"></div></div>
+  <label class="f">Gejala</label><div class="chips" id="sh-sym"></div>
+  <label class="f">Suasana hati</label><div class="chips" id="sh-mood"></div>
+  <label class="f" for="sh-note">Catatan</label><textarea id="sh-note" placeholder="Misalnya: minum obat pereda nyeri"></textarea>
+  <p style="margin:16px 0 0"><button class="btn wide" id="sh-done">Selesai</button></p>
+</div></div>
+
+<div class="scrim dlg" id="dlg" hidden><div class="sheet" role="alertdialog" aria-modal="true" aria-labelledby="dlg-t">
+  <h2 id="dlg-t"></h2><p class="muted" id="dlg-m"></p>
+  <div class="row"><button class="btn ghost" id="dlg-no">Batal</button><button class="btn" id="dlg-yes">Ya</button></div>
+</div></div>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+{
+const KEY = 'siklusku.v1';
+const FLOW = [['bercak','Bercak'],['ringan','Ringan'],['sedang','Sedang'],['berat','Berat']];
+const SYM = ['Kram perut','Sakit kepala','Nyeri payudara','Kembung','Jerawat','Lelah','Sakit punggung','Mual','Ngidam','Susah tidur'];
+const MOOD = ['Senang','Tenang','Sedih','Mudah marah','Cemas','Sensitif'];
+const TIPS = {
+  haid: ['Fase menstruasi','Tubuh sedang meluruhkan dinding rahim. Istirahat cukup, minum air, dan kompres hangat bisa membantu meredakan kram.'],
+  folikular: ['Fase folikular','Hormon estrogen naik. Banyak orang merasa lebih berenergi di fase ini.'],
+  subur: ['Masa subur','Peluang hamil sedang tinggi. Ingat, perkiraan aplikasi bukan alat kontrasepsi.'],
+  ovulasi: ['Perkiraan ovulasi','Sel telur diperkirakan dilepas sekitar hari ini. Sebagian orang merasakan nyeri ringan di satu sisi perut bawah.'],
+  luteal: ['Fase luteal','Hormon progesteron naik. Gejala PMS seperti kembung atau mudah tersinggung bisa muncul menjelang haid.'],
+  telat: ['Haid terlambat','Siklus bisa bergeser karena stres, sakit, atau perubahan pola tidur. Jika terlambat lama atau ada kemungkinan hamil, pertimbangkan tes kehamilan atau temui dokter.']
+};
+
+/* ---------- dates (local) ---------- */
+const pad = n => String(n).padStart(2,'0');
+const ymd = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y,m-1,d); };
+const add = (s,n) => { const d = parse(s); d.setDate(d.getDate()+n); return ymd(d); };
+const diff = (a,b) => Math.round((parse(b)-parse(a))/864e5);
+const today = () => ymd(new Date());
+const fmt = (s,o) => parse(s).toLocaleDateString('id-ID',o);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- state ---------- */
+let S;
+const blank = () => ({settings:{cycleLen:28,periodLen:5,onboarded:false},days:{}});
+function load(){
+  try { const r = JSON.parse(localStorage.getItem(KEY)); if (r && r.settings && r.days) return r; } catch(e){}
+  return blank();
+}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ toast('Gagal menyimpan di perangkat ini'); } }
+
+/* ---------- model ---------- */
+function periods(){
+  const ds = Object.keys(S.days).filter(k=>S.days[k].period).sort();
+  const out = [];
+  for (const d of ds){
+    const last = out[out.length-1];
+    if (last && diff(last.end,d) <= 2) last.end = d; else out.push({start:d,end:d});
+  }
+  return out;
+}
+const mean = a => a.reduce((x,y)=>x+y,0)/a.length;
+function model(){
+  const P = periods();
+  const cyc = [];
+  for (let i=1;i<P.length;i++){ const L = diff(P[i-1].start,P[i].start); if (L>=15 && L<=60) cyc.push({start:P[i-1].start,len:L}); }
+  const recent = cyc.slice(-6).map(c=>c.len);
+  const L = recent.length >= 2 ? Math.round(mean(recent)) : S.settings.cycleLen;
+  const done = P.filter(p=>p.end<today()).slice(-6).map(p=>diff(p.start,p.end)+1);
+  const PL = done.length >= 2 ? Math.round(mean(done)) : S.settings.periodLen;
+  const t = today();
+  const last = P[P.length-1];
+  if (!last) return {P,cyc,L,PL,last:null};
+  const s0 = last.start;
+  let next = add(s0,L);
+  const late = diff(next,t) > 0 ? diff(next,t) : 0;
+  if (late) next = t;
+  const pred = new Set(), fert = new Set(), ov = new Set();
+  for (let k=0;k<13;k++){
+    const st = add(next,k*L);
+    for (let i=0;i<PL;i++){ const d = add(st,i); if (!S.days[d]?.period && d>=t) pred.add(d); }
+    // ovulation ~14 days before the following period
+    const o = add(st,-14);
+    if (diff(s0,o) >= PL) { ov.add(o); for (let i=-5;i<=1;i++) if (i) fert.add(add(o,i)); }
+  }
+  // drop predictions if late (we don't know when it starts)
+  if (late) { pred.clear(); }
+  return {P,cyc,L,PL,last,s0,next,late,pred,fert,ov};
+}
+function dayInfo(M,d){
+  const e = S.days[d];
+  return {p:!!e?.period, pp:M.pred?.has(d), f:M.fert?.has(d), ov:M.ov?.has(d), log:!!(e && (e.sym?.length||e.mood||e.note))};
+}
+
+/* ---------- UI helpers ---------- */
+const $ = id => document.getElementById(id);
+let toastT;
+function toast(m){ const t=$('toast'); t.textContent=m; t.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>t.hidden=true,2200); }
+function ask(title,msg,yes){
+  $('dlg-t').textContent=title; $('dlg-m').textContent=msg; $('dlg').hidden=false;
+  const close = ()=>{ $('dlg').hidden=true; $('dlg-yes').onclick=$('dlg-no').onclick=null; };
+  $('dlg-no').onclick=close; $('dlg-yes').onclick=()=>{close();yes();};
+}
+let view = 'today';
+function show(v){
+  view = v;
+  const ob = !S.settings.onboarded;
+  for (const s of document.querySelectorAll('.view')) s.hidden = true;
+  $('tabs').hidden = ob;
+  if (ob){ $('v-ob').hidden=false; return; }
+  $('v-'+v).hidden=false;
+  for (const b of document.querySelectorAll('#tabs button')) b.dataset.v===v ? b.setAttribute('aria-current','page') : b.removeAttribute('aria-current');
+  render();
+  scrollTo(0,0);
+}
+
+/* ---------- today ---------- */
+function arc(r,from,len,total,color,w){
+  const C = 2*Math.PI*r, a = C*len/total, o = C*from/total;
+  return `<circle cx="100" cy="100" r="${r}" fill="none" stroke="${color}" stroke-width="${w}" stroke-dasharray="${a} ${C}" stroke-dashoffset="${-o}" transform="rotate(-90 100 100)" stroke-linecap="round"/>`;
+}
+function renderToday(){
+  const M = model(), t = today();
+  $('today-date').textContent = fmt(t,{weekday:'long',day:'numeric',month:'long'});
+  const ti = dayInfo(M,t);
+  let k='', big='', s='', phase='', tip='folikular', chance='';
+  const cd = M.last ? diff(M.s0,t)+1 : 0;
+  const L = M.L;
+  if (!M.last){ k='Belum ada catatan'; big='–'; s='Catat haid pertamamu'; }
+  else if (ti.p){ const pd = diff(periodOf(M,t).start,t)+1; k='Haid'; big='Hari '+pd; s='Siklus hari ke-'+cd; tip='haid'; }
+  else if (M.late){ k='Haid terlambat'; big=M.late+' hari'; s='Siklus hari ke-'+cd; tip='telat'; }
+  else { const n = diff(t,M.next); k='Haid berikutnya'; big = n===0?'Hari ini':n+' hari'; s='Siklus hari ke-'+cd;
+    tip = ti.ov?'ovulasi' : ti.f?'subur' : n > 14 ? 'folikular' : 'luteal';
+  }
+  if (M.last && !M.late){ chance = (ti.f||ti.ov) ? 'Peluang hamil: tinggi' : ti.p ? '' : 'Peluang hamil: rendah'; }
+  $('r-k').textContent=k; $('r-big').textContent=big; $('r-s').textContent=s;
+  $('r-phase').innerHTML = M.last ? `<span class="pill">${esc(TIPS[tip][0])}</span>${chance?' &nbsp;'+esc(chance):''}${M.last && !M.late?'<div class="small" style="opacity:.85;margin-top:6px">Perkiraan mulai '+esc(fmt(M.next,{day:'numeric',month:'long'}))+'</div>':''}` : '';
+  // ring
+  const tot = Math.max(L, cd||1);
+  let svg = `<circle cx="100" cy="100" r="86" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="16"/>`;
+  if (M.last){
+    svg += arc(86,0,M.PL,tot,'#fff',16);
+    svg += arc(86,L-14-5,7,tot,'#7ff0e4',16);
+    const a = (Math.min(cd,tot)-.5)/tot*2*Math.PI;
+    const x = 100+86*Math.sin(a), y = 100-86*Math.cos(a);
+    svg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="12" fill="#2a0f1c" stroke="#fff" stroke-width="4"/>`;
+  }
+  $('ring').innerHTML = svg;
+  // actions
+  const yest = add(t,-1);
+  let acts = '';
+  if (!ti.p){
+    acts += S.days[yest]?.period ? `<button class="btn" data-act="period">Masih haid hari ini</button>` : `<button class="btn" data-act="period">Haid mulai hari ini</button>`;
+  } else acts += `<button class="btn alt" data-act="unperiod">Hari ini tidak haid</button>`;
+  acts += `<button class="btn alt" data-act="log">Catat gejala</button>`;
+  $('r-actions').innerHTML = acts;
+  // week
+  let w='';
+  for (let i=-3;i<=3;i++){ const d=add(t,i), x=dayInfo(M,d);
+    const c=[x.p?'p':x.pp?'pp':x.f||x.ov?'f':'', i===0?'t':''].join(' ');
+    w+=`<div class="${c}">${esc(fmt(d,{weekday:'short'}))}<b>${parse(d).getDate()}</b></div>`; }
+  $('week').innerHTML = w;
+  const T = TIPS[M.last?tip:'folikular'];
+  $('tip').innerHTML = M.last ? `<h3>${esc(T[0])}</h3><p>${esc(T[1])}</p>` : `<h3>Mulai mencatat</h3><p>Ketuk "Haid mulai hari ini" saat haid datang, atau isi tanggal lama di Kalender.</p>`;
+}
+function periodOf(M,d){ return M.P.find(p=>p.start<=d && d<=p.end) || {start:d,end:d}; }
+
+/* ---------- calendar ---------- */
+let calM = new Date(); calM.setDate(1);
+function renderCal(){
+  const M = model(), t = today();
+  $('cal-title').textContent = calM.toLocaleDateString('id-ID',{month:'long',year:'numeric'});
+  const y = calM.getFullYear(), m = calM.getMonth();
+  const first = (new Date(y,m,1).getDay()+6)%7; // Monday first
+  const n = new Date(y,m+1,0).getDate();
+  let h = ['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(d=>`<div class="dow">${d}</div>`).join('');
+  for (let i=0;i<first;i++) h+=`<span class="day out"></span>`;
+  for (let d=1; d<=n; d++){
+    const s = ymd(new Date(y,m,d)), x = dayInfo(M,s);
+    const c = ['day', x.p?'p':x.ov?'ov':x.pp?'pp':x.f?'f':'', s===t?'t':'', x.log?'log':'', s>t?'fut':''].join(' ');
+    const lab = fmt(s,{day:'numeric',month:'long'})+(x.p?', haid':x.pp?', perkiraan haid':x.ov?', perkiraan ovulasi':x.f?', masa subur':'');
+    h+=`<button class="${c}" data-d="${s}" aria-label="${esc(lab)}">${d}</button>`;
+  }
+  $('cal').innerHTML = h;
+}
+
+/* ---------- history ---------- */
+function renderHist(){
+  const M = model();
+  $('stats').innerHTML = `<div><b>${M.L}</b><span>rata-rata siklus (hari)</span></div><div><b>${M.PL}</b><span>rata-rata haid (hari)</span></div><div><b>${M.P.length}</b><span>haid tercatat</span></div>`;
+  const cs = M.cyc.slice(-12);
+  const mx = Math.max(40,...cs.map(c=>c.len));
+  $('bars').innerHTML = cs.length ? cs.map(c=>`<div class="bar"><span class="muted">${esc(fmt(c.start,{day:'numeric',month:'short'}))}</span><i style="width:${(c.len/mx*100).toFixed(1)}%"></i><span class="n">${c.len} h</span></div>`).join('')
+    : `<p class="muted small" style="margin:0">Butuh minimal dua haid tercatat untuk melihat panjang siklus.</p>`;
+  $('plist').innerHTML = M.P.length ? M.P.slice().reverse().map(p=>`<li><span>${esc(fmt(p.start,{day:'numeric',month:'long',year:'numeric'}))}</span><span class="muted">${diff(p.start,p.end)+1} hari</span></li>`).join('')
+    : `<li class="muted">Belum ada catatan.</li>`;
+}
+
+/* ---------- settings ---------- */
+function renderSet(){ $('s-cycle').value = S.settings.cycleLen; $('s-period').value = S.settings.periodLen; }
+
+function render(){ ({today:renderToday,cal:renderCal,hist:renderHist,set:renderSet})[view](); }
+
+/* ---------- day sheet ---------- */
+let cur = null;
+function entry(d){ return S.days[d] || {period:false,flow:'',sym:[],mood:'',note:''}; }
+function putEntry(d,e){
+  if (!e.period && !e.sym?.length && !e.mood && !e.note) delete S.days[d]; else S.days[d]=e;
+  save();
+}
+function openDay(d){
+  cur = d; const e = entry(d);
+  $('sh-title').textContent = fmt(d,{weekday:'long',day:'numeric',month:'long'});
+  $('sh-period').setAttribute('aria-checked', e.period);
+  $('sh-flowbox').hidden = !e.period;
+  $('sh-flow').innerHTML = FLOW.map(([v,l])=>`<button class="chip" data-flow="${v}" aria-pressed="${e.flow===v}">${l}</button>`).join('');
+  $('sh-sym').innerHTML = SYM.map(v=>`<button class="chip t" data-sym="${esc(v)}" aria-pressed="${(e.sym||[]).includes(v)}">${esc(v)}</button>`).join('');
+  $('sh-mood').innerHTML = MOOD.map(v=>`<button class="chip t" data-mood="${esc(v)}" aria-pressed="${e.mood===v}">${esc(v)}</button>`).join('');
+  $('sh-note').value = e.note||'';
+  $('sheet').hidden = false;
+}
+function closeSheet(){ if (!cur) return; const e=entry(cur); e.note=$('sh-note').value.trim(); putEntry(cur,e); cur=null; $('sheet').hidden=true; render(); }
+
+/* ---------- events ---------- */
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b) return;
+  if (b.dataset.v) return show(b.dataset.v);
+  if (b.dataset.step){ const [id,dx]=b.dataset.step.split(':'); const i=$(id); i.value=Math.min(+i.max,Math.max(+i.min,(+i.value||0)+ +dx)); i.dispatchEvent(new Event('change',{bubbles:true})); return; }
+  if (b.dataset.d) return openDay(b.dataset.d);
+  if (b.dataset.act){
+    const t = today(), e = entry(t);
+    if (b.dataset.act==='period'){ e.period=true; e.flow=e.flow||'sedang'; putEntry(t,e); toast('Haid hari ini dicatat'); render(); }
+    else if (b.dataset.act==='unperiod'){ e.period=false; e.flow=''; putEntry(t,e); toast('Tanda haid hari ini dihapus'); render(); }
+    else openDay(t);
+    return;
+  }
+  if (cur){
+    const e = entry(cur);
+    if (b.id==='sh-period'){ e.period=!e.period; if(e.period&&!e.flow)e.flow='sedang'; if(!e.period)e.flow=''; b.setAttribute('aria-checked',e.period); $('sh-flowbox').hidden=!e.period;
+      for (const c of $('sh-flow').children) c.setAttribute('aria-pressed', c.dataset.flow===e.flow); }
+    else if (b.dataset.flow){ e.flow=e.flow===b.dataset.flow?'':b.dataset.flow; for (const c of $('sh-flow').children) c.setAttribute('aria-pressed', c.dataset.flow===e.flow); }
+    else if (b.dataset.sym){ const s=new Set(e.sym||[]); s.has(b.dataset.sym)?s.delete(b.dataset.sym):s.add(b.dataset.sym); e.sym=[...s]; b.setAttribute('aria-pressed',s.has(b.dataset.sym)); }
+    else if (b.dataset.mood){ e.mood=e.mood===b.dataset.mood?'':b.dataset.mood; for (const c of $('sh-mood').children) c.setAttribute('aria-pressed', c.dataset.mood===e.mood); }
+    else if (b.id==='sh-done') return closeSheet();
+    e.note=$('sh-note').value.trim(); putEntry(cur,e);
+  }
+});
+$('sheet').addEventListener('click', e => { if (e.target.id==='sheet') closeSheet(); });
+addEventListener('keydown', e => { if (e.key==='Escape'){ if(!$('dlg').hidden) $('dlg-no').click(); else closeSheet(); } });
+
+$('ob-start').value = today(); $('ob-start').max = today();
+$('ob-go').onclick = () => {
+  const st = $('ob-start').value || today();
+  const L = Math.min(60,Math.max(15,+$('ob-cycle').value||28)), P = Math.min(14,Math.max(1,+$('ob-period').value||5));
+  S.settings = {cycleLen:L, periodLen:P, onboarded:true};
+  for (let i=0;i<P;i++){ const d=add(st,i); if (d<=today()) S.days[d]={...entry(d),period:true,flow:i<2?'sedang':'ringan'}; }
+  save(); show('today');
+};
+$('cal-prev').onclick = () => { calM.setMonth(calM.getMonth()-1); renderCal(); };
+$('cal-next').onclick = () => { calM.setMonth(calM.getMonth()+1); renderCal(); };
+$('cal-today').onclick = () => { calM = new Date(); calM.setDate(1); renderCal(); };
+for (const id of ['s-cycle','s-period']) $(id).addEventListener('change', () => {
+  S.settings.cycleLen = Math.min(60,Math.max(15,+$('s-cycle').value||28));
+  S.settings.periodLen = Math.min(14,Math.max(1,+$('s-period').value||5));
+  save();
+});
+
+const dump = () => JSON.stringify(S,null,1);
+$('b-export').onclick = () => {
+  try { const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([dump()],{type:'application/json'})); a.download='siklusku-cadangan-'+today()+'.json'; document.body.append(a); a.click(); a.remove(); toast('Cadangan diunduh'); }
+  catch(e){ toast('Tidak bisa mengunduh. Pakai Salin teks.'); }
+};
+$('b-copy').onclick = async () => {
+  try { await navigator.clipboard.writeText(dump()); toast('Teks cadangan disalin'); }
+  catch(e){ $('imp-text').value = dump(); $('imp-text').select(); toast('Salin teks dari kotak di bawah'); }
+};
+$('imp-file').onchange = async e => { const f=e.target.files[0]; if (f) $('imp-text').value = await f.text(); };
+$('b-import').onclick = () => {
+  let d; try { d = JSON.parse($('imp-text').value); } catch(e){ return toast('Teks cadangan tidak valid'); }
+  if (!d || !d.settings || typeof d.days!=='object') return toast('Teks cadangan tidak valid');
+  ask('Pulihkan cadangan?','Data saat ini akan diganti dengan isi cadangan.',()=>{ S=d; S.settings.onboarded=true; save(); $('imp-text').value=''; toast('Data dipulihkan'); show('today'); });
+};
+$('b-wipe').onclick = () => ask('Hapus semua data?','Semua catatan haid dan gejala di ponsel ini akan dihapus.',()=>{ S=blank(); save(); show('today'); });
+
+/* ---------- boot ---------- */
+S = load();
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.settings.onboarded) render(); });
+show('today');
+if ('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
